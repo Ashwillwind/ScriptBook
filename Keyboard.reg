@@ -1,66 +1,65 @@
 Windows Registry Editor Version 5.00
 
-;UTF-16 LE with BOM
+; UTF-16 LE with BOM
 
 ; ============================================================================
-; 1. АКТИВНЫЙ ПОЛЬЗОВАТЕЛЬ: Базовые тайминги автоповтора
+; 1. АКТИВНЫЙ ПОЛЬЗОВАТЕЛЬ (HKCU): Автоповтор и индикаторы
 ; ============================================================================
 [HKEY_CURRENT_USER\Control Panel\Keyboard]
-; Задержка перед началом автоповтора при удержании клавиши: 0 = минимальная (~250 мс), 1 = стандарт (~500 мс)
 "KeyboardDelay"="0"
-; Скорость повтора символов при удержании: 31 = системный максимум Windows (~30 симв/сек)
 "KeyboardSpeed"="31"
-; Состояние индикаторов при входе в систему: 0 = все выключены, 2 = включен NumLock
 "InitialKeyboardIndicators"="0"
 
 ; ============================================================================
-; 2. АКТИВНЫЙ ПОЛЬЗОВАТЕЛЬ: Фильтрация ввода (FilterKeys / Keyboard Response)
+; 2. АКТИВНЫЙ ПОЛЬЗОВАТЕЛЬ (HKCU): Полное отключение FilterKeys и задержек
 ; ============================================================================
 [HKEY_CURRENT_USER\Control Panel\Accessibility\Keyboard Response]
-; Битовая маска FilterKeys: 122 = функция полностью отключена и заблокирован вызов по удержанию правого Shift
 "Flags"="122"
-; Интервал автоповтора для FilterKeys (при Flags=122 игнорируется; 0 = защита от задержек при случайном включении)
 "AutoRepeatDelay"="0"
-; Скорость повтора для FilterKeys в мс (при Flags=122 игнорируется)
 "AutoRepeatRate"="0"
-; Задержка перед принятием первого нажатия в мс (0 = мгновенная реакция без программной задержки)
 "DelayBeforeAcceptance"="0"
-; Защита от дребезга контактов в мс (0 = отключена, аппаратный дебаунс обрабатывает сама клавиатура)
 "BounceTime"="0"
 
 ; ============================================================================
-; 3. ПРОФИЛЬ ЭКРАНА ВХОДА (.DEFAULT): Синхронизация настроек до входа в систему
+; 3. АКТИВНЫЙ ПОЛЬЗОВАТЕЛЬ (HKCU): Мгновенный Ctrl+Shift без плашки языка
+; ============================================================================
+[HKEY_CURRENT_USER\Keyboard Layout\Toggle]
+"Hotkey"="2"
+"Language Hotkey"="2"
+"Layout Hotkey"="3"
+
+[HKEY_CURRENT_USER\Software\Microsoft\CTF\LangBar]
+"ShowStatus"=dword:00000003
+"ExtraIconsOnMinimized"=dword:00000000
+
+; ============================================================================
+; 4. ЭКРАН ВХОДА (.DEFAULT): Синхронизация таймингов, FilterKeys и Ctrl+Shift
 ; ============================================================================
 [HKEY_USERS\.DEFAULT\Control Panel\Keyboard]
-; Минимальная задержка повтора на экране блокировки и для новых профилей
 "KeyboardDelay"="0"
-; Максимальная скорость повтора на экране блокировки
 "KeyboardSpeed"="31"
 
 [HKEY_USERS\.DEFAULT\Control Panel\Accessibility\Keyboard Response]
-; Полное отключение FilterKeys на экране входа (по умолчанию в Windows стоит 126)
 "Flags"="122"
 "AutoRepeatDelay"="0"
 "AutoRepeatRate"="0"
 "DelayBeforeAcceptance"="0"
 "BounceTime"="0"
 
-; ============================================================================
-; 4. ЯДРО WINDOWS (kbdclass): Буфер и изоляция драйвера клавиатуры
-; ============================================================================
-[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\kbdclass\Parameters]
-; Размер кольцевого буфера пакетов клавиатуры: 0x20 (32 пакета) вместо стандартных 100 — компактный буфер без лишнего резерва
-"KeyboardDataQueueSize"=dword:00000020
-; Изоляция портов ввода: 0 = отдельный буфер для каждого устройства (повышает устойчивость), 1 = общий поток (умолчание Win10)
-"ConnectMultiplePorts"=dword:00000000
-; Пользовательская заметка для диагностики (игнорируется драйвером)
-"Descript.ion"="Keyboard: PS/2+USB | Polling: 1000Hz | Buffer: 32 (0x20) packets | Isolated ports"
+[HKEY_USERS\.DEFAULT\Keyboard Layout\Toggle]
+"Hotkey"="2"
+"Language Hotkey"="2"
+"Layout Hotkey"="3"
 
 ; ============================================================================
-; 5. ЯДРО WINDOWS (mouclass): Буфер драйвера мыши
+; 5. ЯДРО WINDOWS (HKLM): Буферы клавиатуры (32) и мыши (128) + изоляция
 ; ============================================================================
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\kbdclass\Parameters]
+"KeyboardDataQueueSize"=dword:00000020
+"ConnectMultiplePorts"=dword:00000000
+"Descript.ion"="Keyboard | Polling: 1000Hz | Buffer: 32 (0x20) packets | Isolated ports"
+
 [HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\mouclass\Parameters]
-; Размер кольцевого буфера пакетов мыши: 0x80 (128 пакетов) — надежный запас на 128 мс при 1000 Гц против потерь при микрофризах
 "MouseDataQueueSize"=dword:00000080
-; Пользовательская заметка для диагностики (игнорируется драйвером)
-"Descript.ion"="Mouse: Polling: 1000Hz | Buffer: 128 (0x80) packets"
+"Descript.ion"="Mouse | Polling: 1000Hz | Buffer: 128 (0x80) packets"
+
