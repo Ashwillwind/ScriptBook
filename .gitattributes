@@ -1,0 +1,13 @@
+# Автоопределение текстовых файлов
+* text=auto
+
+# Файлы реестра: хранятся в UTF-8 на сайте, при git clone конвертируются в UTF-16LE-BOM + CRLF
+*.reg text eol=crlf working-tree-encoding=UTF-16LE-BOM
+
+# Скрипты Windows: принудительные переводы строк CRLF при любом скачивании
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Документация
+*.md text eol=lf
